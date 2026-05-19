@@ -1,29 +1,23 @@
-
 import { config } from "../lib/config/config.js";
 import { productsService } from "../lib/actions/productsServices.js";
-const API_URL = config.API_URL;
+import { localDataStore } from "../../assets/js/data-loader/localDataStore.js";
 
 export const updateProductModal = {
 
     async renderUpdateProductModal(id_producto) {
 
-        // console.log("id_producto: " + id_producto);
-        
         const modal = document.getElementById("productModal");
-        
+
         if (!modal) {
             console.error("No se encontró el elemento #productModal");
             return;
         }
-        // Producto
-        const productData = await productsService.getProductById(id_producto).then(product => product);
 
-        // console.log(product);
+        const productData = await productsService.getProductById(id_producto).then(product => product);
 
         let categoryOptions = "";
         try {
-            const response = await fetch(`${API_URL}/categories`);
-            const categories = await response.json();
+            const categories = await localDataStore.getCategories();
 
             categories.forEach(category => {
                 categoryOptions += `<option value="${category.id_categoria}" ${productData.id_categoria === category.id_categoria ? 'selected' : ''}>
@@ -34,7 +28,7 @@ export const updateProductModal = {
             categoryOptions = '<option value="">Error al cargar categorías</option>';
         }
 
-        modal.innerHTML = 
+        modal.innerHTML =
         `
         <div class="modal-content">
             <div class="modal-header">
@@ -77,11 +71,11 @@ export const updateProductModal = {
             </form>
         </div>
         `;
-        // IMPORTANTE: Obtenemos las referencias DESPUÉS de hacer el innerHTML
+
         const productForm = document.getElementById("productForm");
         const btnClose = document.getElementById("btnClose");
 
-        modal.style.display = "block"; // El CSS lo convertirá a flex !important y activará la animación
+        modal.style.display = "block";
 
         const closeModal = () => {
             modal.style.display = "none";
@@ -93,14 +87,12 @@ export const updateProductModal = {
             btnClose.onclick = closeModal;
         }
 
-        // Cerrar al hacer clic fuera
         window.onclick = (event) => {
             if (event.target === modal) {
                 closeModal();
             }
         };
 
-        // El preventDefault ahora funcionará porque productForm ya no es null
         if (productForm) {
             productForm.onsubmit = async (e) => {
                 e.preventDefault();
@@ -108,8 +100,6 @@ export const updateProductModal = {
                 const formData = new FormData(productForm);
                 const product = Object.fromEntries(formData.entries());
 
-                // Generación de ID dinámico (Prefijo de categoría + número con ceros)
-                // console.log(productData.id);
                 const totalProducts = productData.id;
                 const categoryParts = product.id_categoria.split("_");
                 const prefix = categoryParts.length > 1
@@ -119,12 +109,6 @@ export const updateProductModal = {
                 const id_producto_string = prefix + String(totalProducts + 1).padStart(3, '0');
                 const id_producto = totalProducts;
 
-                // Formatear nombre para la URL de la imagen (minúsculas, guiones, sin acentos básicos)
-                /* const cleanName = product.name
-                    .toLowerCase()
-                    .normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "")
-                    .replace(/\s+/g, '-'); */
                 const cleanName = "img-test";
 
                 const img_url = `assets/img/product-images/${cleanName}.jpg`;
@@ -135,7 +119,7 @@ export const updateProductModal = {
                     id_categoria: product.id_categoria,
                     nombre: {
                         ES: product.name,
-                        EN: product.name, // Idealmente se traduciría
+                        EN: product.name,
                         FR: product.name,
                         EU: product.name
                     },
@@ -157,9 +141,7 @@ export const updateProductModal = {
                 };
 
                 try {
-                    // console.log(newProduct);
                     await productsService.updateProduct(id_producto, newProduct);
-                    // alert(`Producto "${product.name}" guardado con éxito.`);
                     closeModal();
 
                     window.dispatchEvent(new CustomEvent('productUpdated'));

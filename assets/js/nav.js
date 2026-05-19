@@ -321,21 +321,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // FUNCIÓN ASÍNCRONA PARA CARGAR LAS CATEGORÍAS 
     // Obtener el contenedor específico de los enlaces de categorías
     const categoryLinksContainer = document.getElementById('nav-links');
-    // Use assetsPath for consistent path construction
-    const jsonPath = "http://localhost:3005/categories";
+    const jsonPath = `${assetsPath}assets/data/categories.json`;
 
     async function fetchCategories(container) {
         try {
-            // 1. Espera a que la promesa de fetch se resuelva
             const response = await fetch(jsonPath);
 
             if (!response.ok) {
-                // Lanza un error si el estado HTTP no es 200
                 throw new Error(`Error ${response.status}: No se pudo cargar el archivo.`);
             }
 
-            // 2. Espera a que la promesa de response.json() se resuelva
-            const categories = await response.json();
+            const data = await response.json();
+            const categories = data.categories;
 
             // console.log(categories);
 
@@ -367,27 +364,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchCategories(categoryLinksContainer); // LLAMANDO LA FUNCION PARA CARGAR CATEGORIAS.
 
-    // FUNCION DE ACCIONES PARA EL CAMBIO DE IDIOMA
     async function changeUrl(lang, url) {
         try {
             const response = await fetch(jsonPath);
             if (!response.ok) {
-                //Mensaje de Error ups!
                 throw new Error(`Error ${response.status}: No se pudo cargar el archivo.`);
             }
             const data = await response.json();
+            const categories = data.categories;
 
-            // console.log(data);
-            let url_slug = data.find(category => category.url_slug[lang] === url);
-            // console.log("url_slug desde la funcion:: " + url_slug.url_slug[lang]);
+            let url_slug = categories.find(category => category.url_slug[lang] === url);
             return url_slug;
 
         } catch (error) {
             console.error('Fallo al cargar la navegación de categorías:', error);
         }
     }
-
-    //    changeUrl('ES', '/catalogo/carne-aves');
 
 
 

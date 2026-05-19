@@ -29,9 +29,6 @@ const getPath = (fileName) => {
     return `${assetsPath}assets/data/${fileName}`;
 };
 
-const pathProducts = "http://localhost:3005/products";
-const pathCategories = "http://localhost:3005/categories";
-
 // Function to detect language from URL path
 function detectLanguageFromUrl() {
     const pathname = window.location.pathname;
@@ -79,9 +76,9 @@ export const gestorDeDatos = {
     },
 
     async cargarProductos() {
-        const responseProducts = await fetch(pathProducts);
+        const responseProducts = await fetch(getPath('products.json'));
         const dataProducts = await responseProducts.json();
-        return dataProducts; // Devuelve un array de objetos con todos los productos
+        return dataProducts.products;
     },
 
     async cargarProductosDestacados() {
@@ -100,9 +97,9 @@ export const gestorDeDatos = {
     },
 
     async cargarCategorias() {
-        const responseCategories = await fetch(pathCategories);
+        const responseCategories = await fetch(getPath('categories.json'));
         const dataCategories = await responseCategories.json();
-        return dataCategories; // Devuelve un array de objetos con las categorías
+        return dataCategories.categories;
     },
 
     async cargarProductosPorCategoria(idCategoria) {

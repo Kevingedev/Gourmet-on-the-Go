@@ -1,5 +1,4 @@
-const API_URL = "http://localhost:3005/orders";
-const USERS_URL = "http://localhost:3005/users";
+import { localDataStore } from "../../../assets/js/data-loader/localDataStore.js";
 
 const tabla = document.querySelector("#tabla-pedidos tbody");
 const modal = document.getElementById("modal");
@@ -17,16 +16,15 @@ let orderToDelete = null;
 // 1. CARGAR PEDIDOS
 // ----------------------
 async function cargarPedidos() {
-  const res = await fetch(API_URL);
-  const pedidos = await res.json();
+  const pedidos = await localDataStore.getOrders();
 
   tabla.innerHTML = await Promise.all(
     pedidos.map(async (p) => {
       let user = { username: 'Usuario eliminado' };
       try {
-        const userResponse = await fetch(`${USERS_URL}/${p.userId}`);
-        if (userResponse.ok) {
-          user = await userResponse.json();
+        const userData = await localDataStore.getUserById(p.userId);
+        if (userData) {
+          user = userData;
         }
       } catch (error) {
         console.log(`Usuario ${p.userId} no encontrado`);
@@ -73,9 +71,8 @@ async function cargarPedidos() {
   // ----------------------
 
   async function verDetalle(id) {
-    const pedido = await fetch(`${API_URL}/${id}`).then(r => r.json());
+    const pedido = await localDataStore.getOrderById(id);
 
-    // Contenedor principal del modal con scroll interno y diseño centrado, moderno y minimalista
     const detalleHTML = `
       <div class="modal-card" style="max-width:900px; width:95%; background: #ffffff; border-radius: 12px; box-shadow: 0 12px 40px rgba(12,128,56,0.12); padding: 18px; max-height: 60vh; overflow:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom: 0.5rem;">
@@ -149,16 +146,14 @@ async function cargarPedidos() {
 
     detalle.innerHTML = detalleHTML;
 
-    // Asegurarse de que el overlay modal esté centrado y permita scroll interno
     modal.style.display = "flex";
-    modal.style.alignItems = "center"; // centra verticalmente
-    modal.style.justifyContent = "center"; // centra horizontalmente
-    modal.style.padding = "1.25rem"; // espacio alrededor en pantallas pequeñas
-    modal.style.overflow = "auto"; // permite scroll si el contenido es mayor que viewport
+    modal.style.alignItems = "center";
+    modal.style.justifyContent = "center";
+    modal.style.padding = "1.25rem";
+    modal.style.overflow = "auto";
     modal.style.opacity = "1";
     modal.style.visibility = "visible";
 
-    // Evitar scroll del body mientras el modal está abierto
     document.body.style.overflow = 'hidden';
   }
 
@@ -168,8 +163,7 @@ async function cargarPedidos() {
 function borrarPedido(id) {
   orderToDelete = id;
   deleteOrderId.textContent = id;
-  
-  // Mostrar modal de confirmación
+
   deleteModal.style.display = "flex";
   deleteModal.style.opacity = "1";
   deleteModal.style.visibility = "visible";
@@ -181,7 +175,7 @@ function borrarPedido(id) {
 async function confirmDelete() {
   if (orderToDelete) {
     try {
-      await fetch(`${ API_URL }/${orderToDelete}`, { method: "DELETE" });
+      await localDataStore.deleteOrder(orderToDelete);
   cargarPedidos();
   closeDeleteModal();
 } catch (error) {
@@ -209,7 +203,6 @@ btnCerrar.addEventListener("click", () => {
   modal.style.display = "none";
   modal.style.opacity = "0";
   modal.style.visibility = "hidden";
-  // Restaurar scroll del body al cerrar modal
   document.body.style.overflow = '';
 });
 

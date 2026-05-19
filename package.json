@@ -4,7 +4,7 @@
   "description": "Una tienda online de alimentos precocinados gourmet, creada con HTML5, CSS3, JavaScript y JSON.",
   "main": "main.js",
   "scripts": {
-    "dev": "json-server --watch db.json --port 3005"
+    "dev": "echo 'json-server eliminado. Los datos se cargan directamente desde assets/data/*.json y las escrituras van a localStorage.'"
   },
   "repository": {
     "type": "git",
@@ -18,7 +18,5 @@
     "url": "https://github.com/Kevingedev/Gourmet-on-the-Go-Online-Shop/issues"
   },
   "homepage": "https://github.com/Kevingedev/Gourmet-on-the-Go-Online-Shop#readme",
-  "dependencies": {
-    "json-server": "^0.17.4"
-  }
+  "dependencies": {}
 }

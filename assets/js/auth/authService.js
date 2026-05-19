@@ -54,54 +54,47 @@ export const authService = {
             PATH = './';
         }
 
-        const jsonPath = "http://localhost:3005/users";
-        console.log('Loading users from:', jsonPath + ' ' + PATH);
+        const assetsPath = PATH.endsWith('/') ? PATH : `${PATH}/`;
+        const jsonPath = `${assetsPath}assets/data/users.json`;
 
-        let finderUser;
+        try {
+            const response = await fetch(jsonPath);
 
-        async function fetchUsers() {
-            try {
-                const response = await fetch(jsonPath);
-
-                if (!response.ok) {
-                    console.error('Failed to fetch users.json:', response.status, response.statusText);
-                    return false;
-                }
-                // validacion de usuarios si existen.
-                const users = await response.json();
-                console.log('Users loaded:', users.length, 'users found');
-
-                const user = users.find(user =>
-                    user.username === username &&
-                    user.password === password
-                );
-
-                if (user) {
-                    console.log('User found:', user.username, 'Role:', user.rol);
-                    console.log('Login successful:', user.username);
-
-                    localStorage.setItem('currentUser', JSON.stringify({
-                        id: user.id,
-                        username: user.username,
-                        rol: user.rol, // Save as 'rol' to match users.json
-                        role: user.rol, // Also save as 'role' for compatibility
-                        nombre_completo: user.nombre_completo,
-                        email: user.email
-                    }));
-
-                    return true;
-                }
-
-                console.log('User not found or password incorrect');
-                return false;
-            } catch (error) {
-                console.error('Error fetching users:', error);
+            if (!response.ok) {
+                console.error('Failed to fetch users.json:', response.status, response.statusText);
                 return false;
             }
-        }
 
-        finderUser = await fetchUsers();
-        return finderUser;
+            const data = await response.json();
+            const users = data.users;
+            console.log('Users loaded:', users.length, 'users found');
+
+            const user = users.find(user =>
+                user.username === username &&
+                user.password === password
+            );
+
+            if (user) {
+                console.log('User found:', user.username, 'Role:', user.rol);
+
+                localStorage.setItem('currentUser', JSON.stringify({
+                    id: user.id,
+                    username: user.username,
+                    rol: user.rol,
+                    role: user.rol,
+                    nombre_completo: user.nombre_completo,
+                    email: user.email
+                }));
+
+                return true;
+            }
+
+            console.log('User not found or password incorrect');
+            return false;
+        } catch (error) {
+            console.error('Error fetching users:', error);
+            return false;
+        }
     }
 
 

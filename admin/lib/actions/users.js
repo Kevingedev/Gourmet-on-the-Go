@@ -1,24 +1,14 @@
-// ======================================================================
-//  USERS.JS — Gestión completa de usuarios con modales premium
-// ======================================================================
+import { localDataStore } from "../../../assets/js/data-loader/localDataStore.js";
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    const API_URL = "http://localhost:3005/users";
-
-    // ======================================================================
-    //  REFERENCIAS DEL DOM
-    // ======================================================================
-
     const tabla = document.querySelector("#tabla-usuarios tbody");
 
-    // NUEVO — Referencias del modal Crear/Editar
     const userModal = document.getElementById("userModal");
     const userModalTitle = document.getElementById("userModalTitle");
     const closeUserModal = document.getElementById("closeUserModal");
     const userForm = document.getElementById("userForm");
 
-    // NUEVO — Referencias del modal Eliminar
     const deleteUserModal = document.getElementById("deleteUserModal");
     const closeDeleteUserModal = document.getElementById("closeDeleteUserModal");
     const cancelDeleteUser = document.getElementById("cancelDeleteUser");
@@ -31,12 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let usuarioId = null;
     let userToDelete = null;
 
-    // ======================================================================
-    //  CARGAR USUARIOS
-    // ======================================================================
     async function cargarUsuarios() {
-        const res = await fetch(API_URL);
-        const data = await res.json();
+        const data = await localDataStore.getUsers();
 
         tabla.innerHTML = data.map(user => `
             <tr>
@@ -62,17 +48,11 @@ document.addEventListener("DOMContentLoaded", () => {
         activarBotones();
     }
 
-    // ======================================================================
-    //  ACTIVAR BOTONES
-    // ======================================================================
     function activarBotones() {
-
-        // Editar
         document.querySelectorAll(".action-btn.edit").forEach(btn => {
             btn.addEventListener("click", () => abrirModalEditar(btn.dataset.id));
         });
 
-        // Eliminar
         document.querySelectorAll(".action-btn.delete").forEach(btn => {
             btn.addEventListener("click", () => {
                 abrirModalEliminar(btn.dataset.id, btn.dataset.username);
@@ -80,9 +60,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // ======================================================================
-    //  NUEVO — MODAL CREAR NUEVO USUARIO
-    // ======================================================================
     btnNuevo.addEventListener("click", () => {
         editando = false;
         usuarioId = null;
@@ -93,20 +70,15 @@ document.addEventListener("DOMContentLoaded", () => {
         userModal.style.display = "block";
     });
 
-    // NUEVO — Cerrar modal Crear/Editar
     closeUserModal.addEventListener("click", () => {
         userModal.style.display = "none";
     });
 
-    // ======================================================================
-    //  NUEVO — MODAL EDITAR USUARIO
-    // ======================================================================
     async function abrirModalEditar(id) {
         editando = true;
         usuarioId = id;
 
-        const res = await fetch(`${API_URL}/${id}`);
-        const user = await res.json();
+        const user = await localDataStore.getUserById(id);
 
         userModalTitle.textContent = "Editar Usuario";
 
@@ -119,9 +91,6 @@ document.addEventListener("DOMContentLoaded", () => {
         userModal.style.display = "block";
     }
 
-    // ======================================================================
-    //  NUEVO — GUARDAR USUARIO (CREAR O EDITAR)
-    // ======================================================================
     userForm.addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -135,25 +104,17 @@ document.addEventListener("DOMContentLoaded", () => {
             provider: "local"
         };
 
-         const method = editando ? "PUT" : "POST";
-        const url = editando ? `${API_URL}/${usuarioId}` : API_URL;
-
-        await fetch(url, {
-            method: method,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(userData)
-        });
+        if (editando) {
+            await localDataStore.updateUser(usuarioId, userData);
+        } else {
+            await localDataStore.createUser(userData);
+        }
 
         userModal.style.display = "none";
         cargarUsuarios();
     });
 
-    // ======================================================================
-    //  🟦 NUEVO — MODAL ELIMINAR USUARIO
-    // ======================================================================
     function abrirModalEliminar(id, username) {
-
-        // NUEVO — PROTECCIÓN SUPERADMIN
         if (id === "1" || username.toLowerCase() === "superadmin") {
             alert("El usuario superadmin no puede ser eliminado.");
             return;
@@ -174,13 +135,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     confirmDeleteUser.addEventListener("click", async () => {
-        await fetch(`${API_URL}/${userToDelete}`, { method: "DELETE" });
+        await localDataStore.deleteUser(userToDelete);
         deleteUserModal.style.display = "none";
         cargarUsuarios();
     });
 
-    // ======================================================================
-    //  INICIAR
-    // ======================================================================
     cargarUsuarios();
 });

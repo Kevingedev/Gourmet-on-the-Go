@@ -624,40 +624,34 @@ function handleCheckoutSubmit(e) {
     const successMessage = successMessages[userLanguage] || successMessages.ES;
 
     const currentUser = authService.getUser();
-    const API_URL = 'http://localhost:3005';
 
-    async function getOrderLength() {
-        const response = await fetch(`${API_URL}/orders`);
-        const data = await response.json();
-        return data.length;
+    // Get existing orders from localStorage (seeded from JSON on first use)
+    const STORAGE_KEY = 'gourmet_orders';
+    let existingOrders = [];
+    const storedOrders = localStorage.getItem(STORAGE_KEY);
+    if (storedOrders) {
+        try {
+            existingOrders = JSON.parse(storedOrders);
+        } catch (e) {
+            existingOrders = [];
+        }
     }
 
-    const orderLength = parseInt(getOrderLength()) + 1;
+    const newId = existingOrders.length > 0
+        ? Math.max(...existingOrders.map(o => o.id)) + 1
+        : 1;
 
     const order = {
-            id: orderLength,
+            id: newId,
             userId: currentUser.id,
             checkoutData: checkoutData,
             status: "completed",
-            orderDate: new Date().toISOString() //estoy usando una fecha con formato ISO 8601
+            orderDate: new Date().toISOString()
         };
     
-    
-        // Save order to db.json (simulated here by logging to console)
-    console.log('Order saved:', order);
-    async function createOrder(order) {
-        // console.log(product);
-        const response = await fetch(`${API_URL}/orders`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(order),
-        });
-        /* const data = await response.json();
-        return data; */
-    }
-    createOrder(order);
+    existingOrders.push(order);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(existingOrders));
+    console.log('Order saved to localStorage:', order);
 
     // alert(successMessage + checkoutData.total);
 

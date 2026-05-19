@@ -1,7 +1,7 @@
-/* admin/components/AddProductModal.js */
 import { config } from "../lib/config/config.js";
 import { productsService } from "../lib/actions/productsServices.js";
-const API_URL = config.API_URL;
+import { localDataStore } from "../../assets/js/data-loader/localDataStore.js";
+
 export const addProductModal = {
     render: async function () {
         const modal = document.getElementById("productModal");
@@ -14,8 +14,7 @@ export const addProductModal = {
         let categoryOptions = "";
 
         try {
-            const response = await fetch(`${API_URL}/categories`);
-            const categories = await response.json();
+            const categories = await localDataStore.getCategories();
 
             categories.forEach(category => {
                 categoryOptions += `<option value="${category.id_categoria}">${category.nombre.ES}</option>`;
@@ -68,11 +67,10 @@ export const addProductModal = {
         </div>
         `;
 
-        // IMPORTANTE: Obtenemos las referencias DESPUÉS de hacer el innerHTML
         const productForm = document.getElementById("productForm");
         const btnClose = document.getElementById("btnClose");
 
-        modal.style.display = "block"; // El CSS lo convertirá a flex !important y activará la animación
+        modal.style.display = "block";
 
         const closeModal = () => {
             modal.style.display = "none";
@@ -84,14 +82,12 @@ export const addProductModal = {
             btnClose.onclick = closeModal;
         }
 
-        // Cerrar al hacer clic fuera
         window.onclick = (event) => {
             if (event.target === modal) {
                 closeModal();
             }
         };
 
-        // El preventDefault ahora funcionará porque productForm ya no es null
         if (productForm) {
             productForm.onsubmit = async (e) => {
                 e.preventDefault();
@@ -99,7 +95,6 @@ export const addProductModal = {
                 const formData = new FormData(productForm);
                 const product = Object.fromEntries(formData.entries());
 
-                // Generación de ID dinámico (Prefijo de categoría + número con ceros)
                 const totalProducts = await productsService.getProductsLength();
                 const categoryParts = product.id_categoria.split("_");
                 const prefix = categoryParts.length > 1
@@ -109,12 +104,6 @@ export const addProductModal = {
                 const id_producto_string = prefix + String(totalProducts + 1).padStart(3, '0');
                 const id_producto = totalProducts + 1;
 
-                // Formatear nombre para la URL de la imagen (minúsculas, guiones, sin acentos básicos)
-                /* const cleanName = product.name
-                    .toLowerCase()
-                    .normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "")
-                    .replace(/\s+/g, '-'); */
                 const cleanName = "img-test";
 
                 const img_url = `assets/img/product-images/${cleanName}.jpg`;
@@ -125,7 +114,7 @@ export const addProductModal = {
                     id_categoria: product.id_categoria,
                     nombre: {
                         ES: product.name,
-                        EN: product.name, // Idealmente se traduciría
+                        EN: product.name,
                         FR: product.name,
                         EU: product.name
                     },
@@ -147,9 +136,7 @@ export const addProductModal = {
                 };
 
                 try {
-                    // console.log(newProduct);
                     await productsService.createProduct(newProduct);
-                    // alert(`Producto "${product.name}" guardado con éxito.`);
                     window.dispatchEvent(new CustomEvent('productAdded'));
                     closeModal();
                 } catch (error) {
