@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <td data-label="Usuario">${user.username}</td>
                 <td data-label="Email">${user.email}</td>
                 <td data-label="Rol">
-                    <span class="badge ${user.rol === "admin" ? "badge-success" : "badge-warning"}">
+                    <span class="badge">
                         ${user.rol}
                     </span>
                 </td>
@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
             provider: "local"
         };
 
-        const method = editando ? "PUT" : "POST";
+         const method = editando ? "PUT" : "POST";
         const url = editando ? `${API_URL}/${usuarioId}` : API_URL;
 
         await fetch(url, {

@@ -75,6 +75,8 @@ btnOpen.onclick = () => {
 
 const table = document.getElementById("products-table");
 table.addEventListener("click", (e) => {
+
+    // console.log(e.target);
     // Edit button
     const btnEdit = e.target.closest(".edit");
     if (btnEdit) {

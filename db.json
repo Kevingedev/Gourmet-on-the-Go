@@ -639,6 +639,32 @@
       "featured": true,
       "precio": 10,
       "img_url": "assets/img/product-images/img-test.jpg"
+    },
+    {
+      "id": 22,
+      "id_producto": "PM022",
+      "id_categoria": "protein_meat",
+      "nombre": {
+        "ES": "Pollo Asado con Hierbas2",
+        "EN": "Pollo Asado con Hierbas2",
+        "FR": "Pollo Asado con Hierbas2",
+        "EU": "Pollo Asado con Hierbas2"
+      },
+      "descripcion": {
+        "ES": "Pollo entero asado a la perfección con una mezcla de hierbas mediterráneas.",
+        "EN": "Pollo entero asado a la perfección con una mezcla de hierbas mediterráneas.",
+        "FR": "Pollo entero asado a la perfección con una mezcla de hierbas mediterráneas.",
+        "EU": "Pollo entero asado a la perfección con una mezcla de hierbas mediterráneas."
+      },
+      "unidad_medida": {
+        "ES": "12",
+        "EN": "12",
+        "FR": "12",
+        "EU": "12"
+      },
+      "featured": true,
+      "precio": 12,
+      "img_url": "assets/img/product-images/img-test.jpg"
     }
   ],
   "orders": [
@@ -784,16 +810,16 @@
     },
     {
       "id": 4,
-      "userId": 4,
+      "userId": 1,
       "checkoutData": {
         "shipping": {
-          "fullName": "may nnn mmm",
-          "email": "may@gmail.com",
-          "phone": "2342343",
-          "address": "aqui",
-          "city": "bilbo",
-          "country": "spain",
-          "postalCode": "040411",
+          "fullName": "Super Admin",
+          "email": "admin@admin.com",
+          "phone": "637041191",
+          "address": "Zurbaranbarri, Bilbao",
+          "city": "Bilbao",
+          "country": "España",
+          "postalCode": "48007",
           "method": "standard"
         },
         "payment": {
@@ -805,59 +831,24 @@
         },
         "cart": [
           {
-            "id": "PM001",
-            "name": "Pollo Asado con Hierbas",
-            "price": "14.99€",
-            "image": "http://localhost:5501/assets/img/product-images/pollo-asado.jpg",
-            "quantity": 1
-          },
-          {
             "id": "FS002",
             "name": "Gambas al Ajillo Estilo Scampi",
             "price": "15.5€",
-            "image": "http://localhost:5501/assets/img/product-images/gammbas-ajillo.jpg",
+            "image": "http://127.0.0.1:5501/assets/img/product-images/gammbas-ajillo.jpg",
+            "quantity": 1
+          },
+          {
+            "id": "FS004",
+            "name": "Relleno para Tacos de Pescado",
+            "price": "10.99€",
+            "image": "http://127.0.0.1:5501/assets/img/product-images/relleno-tacos.jpg",
             "quantity": 1
           }
         ],
-        "total": "35.44€"
+        "total": "31.44€"
       },
       "status": "completed",
-      "orderDate": "2026-01-16T11:23:08.257Z"
-    },
-    {
-      "id": 5,
-      "userId": 2,
-      "checkoutData": {
-        "shipping": {
-          "fullName": "Kevin Ruiz",
-          "email": "kevin@gmail.com",
-          "phone": "637041191",
-          "address": "Zurbaranbarri, Bilbao",
-          "city": "Bilbao",
-          "country": "España",
-          "postalCode": "48007",
-          "method": "standard"
-        },
-        "payment": {
-          "method": "cash",
-          "cardNumber": "",
-          "expiryDate": "",
-          "cvv": "",
-          "cardholderName": ""
-        },
-        "cart": [
-          {
-            "id": "PM001",
-            "name": "Pollo Asado con Hierbas",
-            "price": "\n            14.99€\n            / 1 Unidad (aprox. 1.2 kg)\n          ",
-            "image": "http://127.0.0.1:5501/assets/img/product-images/pollo-asado.jpg",
-            "quantity": 2
-          }
-        ],
-        "total": "34.93€"
-      },
-      "status": "completed",
-      "orderDate": "2026-01-16T11:51:27.479Z"
+      "orderDate": "2026-01-21T09:54:23.299Z"
     }
   ],
   "users": [
@@ -880,6 +871,16 @@
       "fecha_registro": "2026-01-16",
       "provider": "local",
       "id": 2
+    },
+    {
+      "username": "kevin",
+      "email": "kevingerardoruiz.2001@gmail.com",
+      "nombre_completo": "Kevin Ruiz",
+      "password": "123",
+      "rol": "usuario",
+      "fecha_registro": "2026-01-21",
+      "provider": "local",
+      "id": 3
     }
   ]
 }
